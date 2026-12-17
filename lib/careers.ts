@@ -33,13 +33,13 @@ export const PLATFORMS = ['AWS', 'Azure', 'GCP', 'Microsoft Fabric', 'Databricks
  * so each person sees a short, relevant list. Groups without `for` are always shown.
  */
 export const SKILL_GROUPS: { group: string; for?: string[]; items: string[] }[] = [
-  { group: 'Core', items: ['SQL', 'Python', 'Data modelling', 'Git'] },
+  { group: 'Most in demand', items: ['SQL', 'Python', 'PySpark', 'Data modelling', 'dbt', 'Airflow', 'Kafka', 'Power BI', 'LLMs / RAG', 'Vector databases', 'AI agents / MCP', 'Git'] },
   { group: 'Data engineering', for: ['Data Engineer', 'Data Architect', 'Analytics Engineer', 'Data Platform / DevOps'],
-    items: ['PySpark', 'Spark SQL', 'Scala', 'Airflow', 'dbt', 'Kafka', 'CDC', 'Delta Lake', 'Apache Iceberg', 'Data quality testing'] },
+    items: ['Spark SQL', 'Scala', 'CDC', 'Delta Lake', 'Apache Iceberg', 'Data quality testing', 'Dagster', 'Flink'] },
   { group: 'Analytics & BI', for: ['Data Analyst', 'Analytics Engineer', 'BI Developer', 'Data Scientist'],
-    items: ['Power BI', 'DAX', 'Tableau', 'Looker', 'Excel', 'Statistics', 'A/B testing', 'Semantic modelling'] },
+    items: ['DAX', 'Tableau', 'Looker', 'Excel', 'Statistics', 'A/B testing', 'Semantic modelling'] },
   { group: 'AI & ML', for: ['AI Engineer', 'ML Engineer / MLOps', 'Data Scientist'],
-    items: ['LLMs / RAG', 'Vector databases', 'LangChain / LangGraph', 'AI agents / MCP', 'LLM evals', 'MLflow', 'scikit-learn', 'PyTorch', 'Model deployment'] },
+    items: ['LangChain / LangGraph', 'LLM evals', 'Prompt engineering', 'MLflow', 'scikit-learn', 'PyTorch', 'Model deployment'] },
   { group: 'Architecture & platform', for: ['Data Architect', 'Data Platform / DevOps', 'Data Governance & Quality'],
     items: ['Terraform', 'CI/CD', 'Docker', 'Kubernetes', 'Data governance', 'Security & IAM', 'Cost optimisation', 'Platform migrations'] },
   { group: 'AWS', for: ['AWS'], items: ['Glue', 'S3', 'EMR', 'Redshift', 'Athena', 'Kinesis', 'Lambda', 'Step Functions', 'SageMaker', 'Bedrock'] },

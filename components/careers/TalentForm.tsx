@@ -205,7 +205,7 @@ export default function TalentForm() {
             </div>
           ))}
           {form.roles.length + form.platforms.length === 0 && (
-            <p style={hint}>Pick your role and platforms above to see the skills that go with them.</p>
+            <p style={hint}>Pick your role and platforms above to see more skills for them.</p>
           )}
           {customSkills.length > 0 && <div style={{ marginTop: '12px' }}><Chips items={customSkills} selected={customSkills} onToggle={(v) => toggle('skills', v)} removable /></div>}
           <AddOwn id="t-skill-own" placeholder="Skill or tool not listed? Commas add several" onAdd={(v) => addOwn('skills', v)} />
