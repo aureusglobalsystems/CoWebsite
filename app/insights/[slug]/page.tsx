@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SEO_META, clip } from '@/lib/seo-meta';
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { posts, postBySlug } from '@/lib/posts';
@@ -7,6 +8,8 @@ import type { PostBlock } from '@/lib/post-types';
 import { serviceBySlug } from '@/lib/services-nav';
 import { SITE_URL, SITE_NAME } from '@/lib/site';
 import JsonLd from '@/components/seo/JsonLd';
+import { RelatedCard } from '@/components/NextSteps';
+import { caseStudiesForService } from '@/lib/case-studies';
 
 export const dynamicParams = false;
 
@@ -69,6 +72,19 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const accent = svc?.accent ?? '#ff3366';
   const url = `${SITE_URL}/insights/${slug}`;
   const more = posts.filter((p) => p.slug !== slug).slice(0, 2);
+  // Halfway through the article, point to a real project on the same topic (or the service page).
+  const related = caseStudiesForService(post.service)[0];
+  const mid = Math.max(1, Math.floor(post.body.length / 2));
+  const relatedCard = post.service === 'ai-inference-engineering'
+    ? <RelatedCard accent={accent} location={`insight_mid:${slug}`} eyebrow="Try it on your numbers" title="AI inference cost calculator"
+        text="Compare self-hosting with API pricing for your own token volume, GPU rate and throughput." href="/tools/ai-inference-cost-calculator" cta="Open the calculator" />
+    : related
+    ? <RelatedCard accent={accent} location={`insight_mid:${slug}`} eyebrow="See it in practice" title={related.title}
+        text={related.outcomes.slice(0, 2).join(' · ')} href={`/case-studies/${related.slug}`} cta="Read the case study" />
+    : svc
+      ? <RelatedCard accent={accent} location={`insight_mid:${slug}`} eyebrow="Need this done?" title={`Our ${svc.title} team`}
+          text="We deliver this as a project or as engineers who join your team." href={svc.href} cta={`Explore ${svc.title}`} />
+      : null;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -118,7 +134,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <p className="label" style={{ color: accent, marginBottom: '10px' }}>Key takeaway</p>
           <p style={{ fontSize: '1.12rem', lineHeight: 1.65, color: '#222' }}>{post.summary}</p>
         </div>
-        {post.body.map((b, i) => <Block key={i} b={b} accent={accent} />)}
+        {post.body.map((b, i) => (
+          <Fragment key={i}>
+            {i === mid && relatedCard}
+            <Block b={b} accent={accent} />
+          </Fragment>
+        ))}
       </div>
 
       {svc && (

@@ -6,6 +6,7 @@ import { caseStudies, caseStudyBySlug, CASE_STUDY_NOTE } from '@/lib/case-studie
 import { serviceBySlug } from '@/lib/services-nav';
 import { SITE_URL, SITE_NAME, contactHref } from '@/lib/site';
 import JsonLd from '@/components/seo/JsonLd';
+import { NextStepsBar } from '@/components/NextSteps';
 
 export const dynamicParams = false;
 
@@ -102,6 +103,16 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           <p style={{ fontFamily: 'Inter, sans-serif', color: '#777', fontSize: '0.74rem', lineHeight: 1.6, marginTop: '28px', maxWidth: '760px' }}>{CASE_STUDY_NOTE}</p>
         </div>
       </section>
+
+      <NextStepsBar
+        accent={accent}
+        location={`case_study_top:${cs.slug}`}
+        primary={{ href: contactHref(svc?.contact), label: 'Discuss a similar project' }}
+        links={[
+          ...(svc ? [{ href: svc.href, label: `${svc.title} →` }] : []),
+          { href: '/careers', label: 'Engineer? Join our network →' },
+        ]}
+      />
 
       <section style={{ width: '100%', padding: '80px 0' }}>
         <div className="page-container rg-2" style={{ gap: '64px', alignItems: 'start' }}>
