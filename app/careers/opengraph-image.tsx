@@ -5,5 +5,5 @@ export const size = OG_SIZE;
 export const contentType = 'image/png';
 
 export default function Image() {
-  return ogCard({ eyebrow: 'Careers · Remote · Contract', title: 'Remote data & AI work. Databricks first.', accent: '#00d4aa' });
+  return ogCard({ eyebrow: 'Careers · Remote · Contract', title: 'Remote data & AI work. Junior to architect.', accent: '#00d4aa' });
 }

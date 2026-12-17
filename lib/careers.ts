@@ -1,4 +1,5 @@
-// Content for /careers — the AGS consultant talent network (data & AI engineers; Databricks on Azure, AWS and GCP first).
+// Content for /careers — the AGS consultant talent network for data & AI people (engineers, architects, analysts, AI engineers).
+// The form posts the same field names as always, so the Google Sheet and Apps Script never need to change.
 export const CAREERS_PATH = '/careers';
 export const CAREERS_ACCENT = '#00a884';
 export const LINKEDIN_URL = 'https://www.linkedin.com/company/aureusglobalsystemsllp/';
@@ -6,88 +7,76 @@ export const LINKEDIN_URL = 'https://www.linkedin.com/company/aureusglobalsystem
 export const TALENT_SHEET_URL = process.env.NEXT_PUBLIC_TALENT_SHEET_URL ||
   'https://script.google.com/macros/s/AKfycbyocYwKYQYar2EMSJ-cEk3M2cxJDsleoo4b4DnUH-laUNGNKEXOf3T_Zr6QfNRUs5F9hg/exec';
 
+/** Level → Sheet "Level" column. */
 export const LEVELS = [
-  { value: 'Engineer', hint: 'about 3–5 years' },
-  { value: 'Senior Engineer', hint: 'about 5–8 years' },
-  { value: 'Lead', hint: 'about 8–12 years' },
-  { value: 'Solutions Architect', hint: '12+ years' },
+  { value: 'Junior', hint: '0–2 years' },
+  { value: 'Mid-level', hint: '2–5 years' },
+  { value: 'Senior', hint: '5–8 years' },
+  { value: 'Lead', hint: '8–12 years' },
+  { value: 'Principal / Architect', hint: '12+ years' },
 ];
+
+/** The four roles we mainly staff. Multi-select → Sheet "Specialism" column. */
+export const MAIN_ROLES = [
+  { value: 'Data Engineer', hint: 'Pipelines, lakehouses, warehouses' },
+  { value: 'Data Architect', hint: 'Platform design, governance, migrations' },
+  { value: 'Data Analyst', hint: 'SQL, dashboards, insights' },
+  { value: 'AI Engineer', hint: 'LLMs, RAG, agents, ML in production' },
+];
+export const MORE_ROLES = ['Analytics Engineer', 'BI Developer', 'ML Engineer / MLOps', 'Data Scientist', 'Data Platform / DevOps', 'Data Governance & Quality'];
+
+/** Platforms → Sheet "Cloud" column. A role + platforms + level makes the profile, e.g. "Senior Data Engineer · AWS, Fabric". */
+export const PLATFORMS = ['AWS', 'Azure', 'GCP', 'Microsoft Fabric', 'Databricks', 'Snowflake', 'On-premises'];
 
 /**
- * Roles a candidate can take. Multi-select plus free text; sent as one comma-separated string in the
- * existing `specialism` field, so the Google Sheet ("Specialism" column) and Apps Script need no change.
- * Databricks and the three clouds come first — that is where most client demand is.
+ * Skills → Sheet "Skills" column. A group is shown only when one of its `for` roles or platforms is picked,
+ * so each person sees a short, relevant list. Groups without `for` are always shown.
  */
-export const ROLE_GROUPS: { group: string; items: string[] }[] = [
-  { group: 'Data engineering', items: [
-    'Databricks Data Engineer', 'Azure Data Engineer', 'AWS Data Engineer', 'GCP Data Engineer',
-    'Snowflake Engineer', 'Analytics Engineer (dbt)', 'Streaming / Real-time Engineer', 'ETL / Data Migration Engineer',
-  ] },
-  { group: 'Architecture & platform', items: [
-    'Data Architect', 'Solutions Architect (Data & AI)', 'Data Platform / DevOps Engineer', 'Data Governance & Quality',
-  ] },
-  { group: 'Analytics & BI', items: ['BI Developer (Power BI, Tableau, Looker)', 'Data Analyst'] },
-  { group: 'AI & ML', items: ['ML Engineer / MLOps', 'AI / LLM Engineer (RAG, agents)', 'Data Scientist'] },
+export const SKILL_GROUPS: { group: string; for?: string[]; items: string[] }[] = [
+  { group: 'Core', items: ['SQL', 'Python', 'Data modelling', 'Git'] },
+  { group: 'Data engineering', for: ['Data Engineer', 'Data Architect', 'Analytics Engineer', 'Data Platform / DevOps'],
+    items: ['PySpark', 'Spark SQL', 'Scala', 'Airflow', 'dbt', 'Kafka', 'CDC', 'Delta Lake', 'Apache Iceberg', 'Data quality testing'] },
+  { group: 'Analytics & BI', for: ['Data Analyst', 'Analytics Engineer', 'BI Developer', 'Data Scientist'],
+    items: ['Power BI', 'DAX', 'Tableau', 'Looker', 'Excel', 'Statistics', 'A/B testing', 'Semantic modelling'] },
+  { group: 'AI & ML', for: ['AI Engineer', 'ML Engineer / MLOps', 'Data Scientist'],
+    items: ['LLMs / RAG', 'Vector databases', 'LangChain / LangGraph', 'AI agents / MCP', 'LLM evals', 'MLflow', 'scikit-learn', 'PyTorch', 'Model deployment'] },
+  { group: 'Architecture & platform', for: ['Data Architect', 'Data Platform / DevOps', 'Data Governance & Quality'],
+    items: ['Terraform', 'CI/CD', 'Docker', 'Kubernetes', 'Data governance', 'Security & IAM', 'Cost optimisation', 'Platform migrations'] },
+  { group: 'AWS', for: ['AWS'], items: ['Glue', 'S3', 'EMR', 'Redshift', 'Athena', 'Kinesis', 'Lambda', 'Step Functions', 'SageMaker', 'Bedrock'] },
+  { group: 'Azure', for: ['Azure'], items: ['Data Factory', 'ADLS Gen2', 'Synapse', 'Event Hubs', 'Azure Functions', 'Azure OpenAI', 'Purview'] },
+  { group: 'GCP', for: ['GCP'], items: ['BigQuery', 'Dataflow', 'Dataproc', 'Cloud Composer', 'Pub/Sub', 'Vertex AI'] },
+  { group: 'Microsoft Fabric', for: ['Microsoft Fabric'], items: ['Fabric Lakehouse', 'Fabric Data Factory', 'Fabric Warehouse', 'OneLake', 'Real-Time Intelligence', 'Fabric notebooks'] },
+  { group: 'Databricks', for: ['Databricks'], items: ['Unity Catalog', 'Lakeflow / DLT', 'Databricks Workflows', 'Databricks SQL', 'Mosaic AI'] },
+  { group: 'Snowflake', for: ['Snowflake'], items: ['Snowpipe', 'Streams & Tasks', 'Snowpark', 'Cortex AI'] },
+  { group: 'On-premises', for: ['On-premises'], items: ['SQL Server', 'Oracle', 'Hadoop / Hive', 'SSIS', 'Informatica', 'Teradata'] },
 ];
-/** Kept for anything that still wants a flat list. */
-export const SPECIALISMS = ROLE_GROUPS.flatMap((g) => g.items);
-
-export const CLOUDS = ['Azure', 'AWS', 'GCP', 'On-premises'];
-
-export const DATABRICKS_EXPERIENCE = [
-  '3+ years in production',
-  '1–3 years in production',
-  'Under 1 year',
-  'No hands-on Databricks',
-];
-
-/** Skills, grouped for scanning. Multi-select plus free text; sent as one string in the existing `skills` field. */
-export const SKILL_GROUPS: { group: string; items: string[] }[] = [
-  { group: 'Languages', items: ['Python', 'SQL', 'Scala', 'Java', 'Shell / Bash'] },
-  { group: 'Spark & Databricks', items: ['PySpark', 'Spark SQL', 'Delta Lake', 'Unity Catalog', 'Lakeflow / DLT', 'Databricks Workflows', 'Databricks SQL'] },
-  { group: 'Azure', items: ['Azure Data Factory', 'ADLS Gen2', 'Synapse', 'Microsoft Fabric', 'Event Hubs', 'Azure Functions'] },
-  { group: 'AWS', items: ['AWS Glue', 'S3', 'EMR', 'Redshift', 'Athena', 'Kinesis', 'Lambda', 'Step Functions'] },
-  { group: 'GCP', items: ['BigQuery', 'Dataflow', 'Dataproc', 'Cloud Composer', 'Pub/Sub', 'Cloud Storage'] },
-  { group: 'Warehouses & formats', items: ['Snowflake', 'Apache Iceberg', 'PostgreSQL', 'SQL Server', 'Oracle', 'MongoDB'] },
-  { group: 'Transform & orchestrate', items: ['dbt', 'Airflow', 'Dagster', 'SSIS', 'Informatica', 'Talend'] },
-  { group: 'Streaming', items: ['Kafka', 'Spark Structured Streaming', 'Flink', 'CDC (Debezium etc.)'] },
-  { group: 'BI', items: ['Power BI', 'DAX', 'Tableau', 'Looker', 'Semantic modelling'] },
-  { group: 'AI & ML', items: ['MLflow', 'scikit-learn', 'Model deployment', 'LLMs / RAG', 'Vector databases', 'LangChain / LangGraph', 'AI agents / MCP'] },
-  { group: 'Platform & quality', items: ['Terraform', 'CI/CD', 'Git', 'Docker', 'Kubernetes', 'Data quality testing', 'Data modelling'] },
-];
-export const SKILLS = SKILL_GROUPS.flatMap((g) => g.items);
+export const ALL_LISTED_SKILLS = SKILL_GROUPS.flatMap((g) => g.items);
 
 export const AVAILABILITY = ['Immediately', 'Within 2 weeks', 'Within 30 days', 'Within 60 days', 'Later / just exploring'];
 export const COMMITMENT = ['Full-time contract (≈40 h/week)', 'Part-time contract', 'Freelance / short project', 'Any of these'];
 export const STATUS = ['Independent / freelance', 'Employed, serving notice', 'Employed full-time', 'Between roles'];
 
 export const CAREERS_STEPS = [
-  { n: '01', title: 'Join the network', body: 'Tell us your level, specialism, rate and availability. It takes about two minutes and no CV formatting is needed.' },
+  { n: '01', title: 'Join the network', body: 'Tell us your role, level, platforms, rate and availability. It takes about two minutes and no CV formatting is needed.' },
   { n: '02', title: 'We match', body: 'When a client project fits, we contact you with the role, scope, duration and rate. We share your profile with a client only after you agree.' },
   { n: '03', title: 'Meet the client', body: 'If the client is interested, you have a technical conversation with their team. We help you prepare and handle the commercial side.' },
   { n: '04', title: 'Work remotely', body: 'If selected, you sign an independent consulting agreement with AGS and invoice us monthly. We stay your point of contact.' },
 ];
 
-/** Featured: where most demand is. */
-export const CAREERS_TRACKS = [
-  { title: 'Databricks on Azure', body: 'Databricks with Data Factory, ADLS Gen2, Unity Catalog and Synapse or Fabric.' },
-  { title: 'Databricks on AWS', body: 'Databricks with S3, Glue, EMR and Redshift, orchestrated with Workflows or Airflow.' },
-  { title: 'Databricks on GCP', body: 'Databricks alongside BigQuery, Dataflow, Cloud Composer and Cloud Storage.' },
-];
-
-/** Also staffed. */
-export const CAREERS_MORE = [
-  { title: 'Cloud data engineering', body: 'Native Azure, AWS or GCP pipelines and warehouses without Databricks.' },
-  { title: 'Snowflake & dbt', body: 'Snowflake architecture, dbt models, performance and cost.' },
-  { title: 'Analytics & BI', body: 'Semantic models and dashboards in Power BI, Tableau or Looker.' },
-  { title: 'AI / ML engineering', body: 'MLflow, model deployment, and LLM and RAG applications on company data.' },
+/** The four roles, as shown in "Who we look for". */
+export const CAREERS_ROLES = [
+  { title: 'Data Engineer', body: 'Builds and runs pipelines, lakehouses and warehouses.', examples: 'AWS, Azure, GCP, Fabric, Databricks or Snowflake' },
+  { title: 'Data Architect', body: 'Designs data platforms: migrations, governance, security and cost.', examples: 'Cloud and lakehouse platforms, end to end' },
+  { title: 'Data Analyst', body: 'Turns data into answers with SQL, dashboards and semantic models.', examples: 'Power BI, Tableau, Looker, Fabric' },
+  { title: 'AI Engineer', body: 'Puts LLMs, RAG, agents and ML models into production on company data.', examples: 'Bedrock, Azure OpenAI, Vertex AI, open models' },
 ];
 
 export const CAREERS_LEVELS = [
-  { title: 'Engineer', body: 'Builds and maintains pipelines and models in Python, PySpark and SQL.' },
-  { title: 'Senior Engineer', body: 'Owns pipelines end to end: design, performance, data quality and documentation.' },
+  { title: 'Junior', body: 'Builds well-scoped tasks with guidance from a senior on the team.' },
+  { title: 'Mid-level', body: 'Delivers features on their own: pipelines, models or dashboards.' },
+  { title: 'Senior', body: 'Owns work end to end: design, performance, quality and documentation.' },
   { title: 'Lead', body: 'Leads a small team inside the client, reviews designs and sets standards.' },
-  { title: 'Solutions Architect', body: 'Designs the platform: migrations, governance, security and cost.' },
+  { title: 'Principal / Architect', body: 'Designs the platform and guides the client on strategy and trade-offs.' },
 ];
 
 export const CAREERS_FAQS = [
@@ -96,8 +85,8 @@ export const CAREERS_FAQS = [
     a: 'No. This is our talent network. Joining it is not a job application and not an offer of work. When a client project matches your level, skills and availability, we contact you about that specific role.',
   },
   {
-    q: 'Do I need Databricks experience?',
-    a: 'Not for every role. Most of our current demand is for Databricks on Azure, AWS and GCP, so that experience helps. We also staff Snowflake, native cloud data engineering, BI and AI/ML roles.',
+    q: 'Which roles and platforms do you staff?',
+    a: 'Mainly Data Engineers, Data Architects, Data Analysts and AI Engineers, from Junior to Principal, on AWS, Azure, GCP, Microsoft Fabric, Databricks and Snowflake. You do not need every platform: most projects want real depth in one or two.',
   },
   {
     q: 'Are the roles remote?',

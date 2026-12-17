@@ -58,9 +58,9 @@ export const SEO_META: Record<string, SeoMeta> = {
   '/insights/databricks-vs-snowflake-2026': { title: 'Databricks vs Snowflake in 2026: How to Choose' },
   '/assessment': { title: 'Free Data & AI Readiness Assessment | Aureus' },
   '/careers': {
-    title: 'Remote Data Engineer & Databricks Roles | Aureus',
+    title: 'Remote Data & AI Contract Roles | Aureus',
     description:
-      'Remote contract roles for data and AI engineers: Databricks on Azure, AWS and GCP, plus Snowflake, BI and AI/ML. Join the AGS consultant network.',
+      'Remote contract roles for Data Engineers, Data Architects, Data Analysts and AI Engineers on AWS, Azure, GCP, Fabric, Databricks and Snowflake. Join the AGS network.',
   },
   '/contact': { title: 'Contact Us: Data & AI Projects or Hire Engineers' },
 };

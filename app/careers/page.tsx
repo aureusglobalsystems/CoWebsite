@@ -4,19 +4,19 @@ import { SEO_META } from '@/lib/seo-meta';
 import TalentForm from '@/components/careers/TalentForm';
 import { Faq } from '@/components/service/Sections';
 import JsonLd from '@/components/seo/JsonLd';
-import { CAREERS_ACCENT as ACCENT, CAREERS_FAQS, CAREERS_LEVELS, CAREERS_MORE, CAREERS_PATH, CAREERS_STEPS, CAREERS_TRACKS, LINKEDIN_URL } from '@/lib/careers';
+import { CAREERS_ACCENT as ACCENT, CAREERS_FAQS, CAREERS_LEVELS, CAREERS_PATH, CAREERS_ROLES, CAREERS_STEPS, LINKEDIN_URL, PLATFORMS } from '@/lib/careers';
 import { SITE_URL, SITE_NAME } from '@/lib/site';
 
 const OG_TITLE = 'Remote data & AI contract roles — join the AGS consultant network';
-const OG_DESC = 'Remote contract projects for data and AI engineers: Databricks on Azure, AWS and GCP, plus Snowflake, BI and AI/ML. Engineer to Solutions Architect.';
+const OG_DESC = 'Remote contract projects for Data Engineers, Data Architects, Data Analysts and AI Engineers on AWS, Azure, GCP, Microsoft Fabric, Databricks and Snowflake. Junior to Principal.';
 
 export const metadata: Metadata = {
   title: SEO_META[CAREERS_PATH].title,
   description: SEO_META[CAREERS_PATH].description,
   keywords: [
-    'remote data engineer contract', 'remote Databricks data engineer', 'Azure Databricks data engineer remote',
-    'AWS data engineer remote', 'GCP data engineer remote', 'Snowflake data engineer contract',
-    'Power BI developer remote contract', 'Databricks solutions architect contract', 'freelance data engineer India',
+    'remote data engineer contract', 'AWS data engineer remote', 'Azure data engineer remote', 'GCP data engineer remote',
+    'Microsoft Fabric data engineer', 'data architect contract', 'remote data analyst contract', 'AI engineer contract remote',
+    'freelance data engineer India', 'Databricks data engineer remote', 'Snowflake data engineer contract',
   ],
   alternates: { canonical: CAREERS_PATH },
   openGraph: { title: OG_TITLE, description: OG_DESC, url: CAREERS_PATH, siteName: SITE_NAME, type: 'website' },
@@ -29,7 +29,7 @@ const body: React.CSSProperties = { fontFamily: 'Inter, sans-serif', color: '#55
 
 const promises = [
   ['Remote first', 'We focus on remote work. Any time-zone overlap a client needs is shared with you upfront.'],
-  ['Real data platforms', 'Databricks, cloud, Snowflake, BI and AI work inside client teams.'],
+  ['Real data & AI work', 'Data engineering, architecture, analytics and AI projects inside client teams.'],
   ['Rates in writing', 'We agree your rate with you in writing before your profile goes to a client.'],
   ['Your consent first', 'We share your profile only after you agree for that specific role.'],
   ['No fees, ever', 'AGS never charges candidates to join, be shortlisted or be placed.'],
@@ -66,12 +66,12 @@ export default function CareersPage() {
             <span style={eyebrow}>Careers · Consultant network</span>
           </div>
           <h1 style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: 'clamp(34px, 6.4vw, 88px)', letterSpacing: '-0.04em', lineHeight: 0.95, color: '#111', marginBottom: '24px' }}>
-            Remote data &amp; AI work.<br /><span className="outline-text">Databricks first.</span>
+            Remote data &amp; AI work.<br /><span className="outline-text">Junior to architect.</span>
           </h1>
           <p style={{ ...body, maxWidth: '640px', fontSize: '1.05rem' }}>
-            Join the AGS consultant network for remote contract projects, from Engineer to Solutions Architect. Most of our
-            demand is Databricks on Azure, AWS and GCP. We also staff Snowflake, native cloud data, BI and AI/ML roles.
-            Tell us what you do best, and we&apos;ll contact you when a project fits.
+            Join the AGS consultant network for remote contract projects. We staff Data Engineers, Data Architects,
+            Data Analysts and AI Engineers, from Junior to Principal, on AWS, Azure, GCP, Microsoft Fabric, Databricks
+            and Snowflake. Tell us your role, level and platforms, and we&apos;ll contact you when a project fits.
           </p>
         </div>
       </section>
@@ -111,25 +111,24 @@ export default function CareersPage() {
       <section style={{ width: '100%', padding: '96px 0', background: '#fafafa', borderTop: '1px solid #f0f0f0' }}>
         <div className="page-container">
           <p style={eyebrow}>Who we look for</p>
-          <h2 style={h2}>Databricks on three clouds, and more.</h2>
-          <p style={{ ...eyebrow, color: '#888', marginBottom: '16px' }}>Most in demand</p>
-          <div className="careers-tracks">
-            {CAREERS_TRACKS.map((t) => (
-              <div key={t.title} className="careers-track">
-                <h3 style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: '18px', letterSpacing: '-0.02em', color: '#111', marginBottom: '10px' }}>{t.title}</h3>
-                <p style={{ ...body, fontSize: '0.9rem', color: '#777' }}>{t.body}</p>
+          <h2 style={h2}>Four roles. Any major platform.</h2>
+          <div className="careers-roles">
+            {CAREERS_ROLES.map((r) => (
+              <div key={r.title} className="careers-track">
+                <h3 style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: '18px', letterSpacing: '-0.02em', color: '#111', marginBottom: '10px' }}>{r.title}</h3>
+                <p style={{ ...body, fontSize: '0.9rem', color: '#777', lineHeight: 1.6, marginBottom: '12px' }}>{r.body}</p>
+                <p style={{ fontFamily: 'Inter, sans-serif', fontSize: '0.78rem', color: ACCENT, lineHeight: 1.5 }}>{r.examples}</p>
               </div>
             ))}
           </div>
-          <p style={{ ...eyebrow, color: '#888', margin: '40px 0 16px' }}>We also staff</p>
-          <div className="careers-more">
-            {CAREERS_MORE.map((t) => (
-              <div key={t.title} className="careers-track">
-                <h3 style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: '16px', letterSpacing: '-0.02em', color: '#111', marginBottom: '8px' }}>{t.title}</h3>
-                <p style={{ ...body, fontSize: '0.86rem', color: '#777', lineHeight: 1.6 }}>{t.body}</p>
-              </div>
-            ))}
+          <p style={{ ...eyebrow, color: '#888', margin: '40px 0 16px' }}>On the platforms clients use</p>
+          <div className="careers-platforms">
+            {PLATFORMS.map((p) => <span key={p}>{p}</span>)}
           </div>
+          <p style={{ ...body, marginTop: '16px', maxWidth: '720px', fontSize: '0.92rem' }}>
+            A role plus a platform is what a client asks for: an AWS Data Engineer, a Fabric Data Analyst, an Azure Data
+            Architect or a GCP AI Engineer. Tell us yours, including roles and platforms not listed here.
+          </p>
           <h3 style={{ ...eyebrow, color: '#888', margin: '56px 0 20px' }}>Levels</h3>
           <div className="careers-levels">
             {CAREERS_LEVELS.map((l) => (
@@ -140,7 +139,7 @@ export default function CareersPage() {
             ))}
           </div>
           <p style={{ ...body, marginTop: '32px', maxWidth: '720px' }}>
-            We look for hands-on production experience. Certifications help but are not essential.
+            We look for hands-on project experience at every level. Certifications help but are not essential.
           </p>
         </div>
       </section>
