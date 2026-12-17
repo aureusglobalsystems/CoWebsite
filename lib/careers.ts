@@ -13,19 +13,26 @@ export const LEVELS = [
   { value: 'Solutions Architect', hint: '12+ years' },
 ];
 
-/** Primary specialism. Databricks and the three clouds come first — that is where most client demand is. */
-export const SPECIALISMS = [
-  'Databricks',
-  'Azure data (ADF, Synapse, Fabric)',
-  'AWS data (Glue, Redshift, EMR)',
-  'GCP data (BigQuery, Dataflow)',
-  'Snowflake & dbt',
-  'Analytics & BI (Power BI, Tableau)',
-  'AI / ML engineering',
-  'Data platform & DevOps',
+/**
+ * Roles a candidate can take. Multi-select plus free text; sent as one comma-separated string in the
+ * existing `specialism` field, so the Google Sheet ("Specialism" column) and Apps Script need no change.
+ * Databricks and the three clouds come first — that is where most client demand is.
+ */
+export const ROLE_GROUPS: { group: string; items: string[] }[] = [
+  { group: 'Data engineering', items: [
+    'Databricks Data Engineer', 'Azure Data Engineer', 'AWS Data Engineer', 'GCP Data Engineer',
+    'Snowflake Engineer', 'Analytics Engineer (dbt)', 'Streaming / Real-time Engineer', 'ETL / Data Migration Engineer',
+  ] },
+  { group: 'Architecture & platform', items: [
+    'Data Architect', 'Solutions Architect (Data & AI)', 'Data Platform / DevOps Engineer', 'Data Governance & Quality',
+  ] },
+  { group: 'Analytics & BI', items: ['BI Developer (Power BI, Tableau, Looker)', 'Data Analyst'] },
+  { group: 'AI & ML', items: ['ML Engineer / MLOps', 'AI / LLM Engineer (RAG, agents)', 'Data Scientist'] },
 ];
+/** Kept for anything that still wants a flat list. */
+export const SPECIALISMS = ROLE_GROUPS.flatMap((g) => g.items);
 
-export const CLOUDS = ['Azure', 'AWS', 'GCP'];
+export const CLOUDS = ['Azure', 'AWS', 'GCP', 'On-premises'];
 
 export const DATABRICKS_EXPERIENCE = [
   '3+ years in production',
@@ -34,19 +41,24 @@ export const DATABRICKS_EXPERIENCE = [
   'No hands-on Databricks',
 ];
 
-export const SKILLS = [
-  'PySpark', 'Spark SQL', 'Delta Lake', 'Unity Catalog', 'Lakeflow / DLT', 'Databricks Workflows',
-  'Azure Data Factory', 'ADLS', 'Synapse', 'Microsoft Fabric',
-  'AWS Glue', 'S3', 'EMR', 'Redshift',
-  'BigQuery', 'Dataflow', 'Cloud Composer',
-  'Snowflake', 'dbt', 'Airflow', 'Kafka',
-  'Power BI', 'Tableau', 'Looker',
-  'MLflow', 'LLMs / RAG',
-  'Python', 'SQL', 'Terraform', 'CI/CD',
+/** Skills, grouped for scanning. Multi-select plus free text; sent as one string in the existing `skills` field. */
+export const SKILL_GROUPS: { group: string; items: string[] }[] = [
+  { group: 'Languages', items: ['Python', 'SQL', 'Scala', 'Java', 'Shell / Bash'] },
+  { group: 'Spark & Databricks', items: ['PySpark', 'Spark SQL', 'Delta Lake', 'Unity Catalog', 'Lakeflow / DLT', 'Databricks Workflows', 'Databricks SQL'] },
+  { group: 'Azure', items: ['Azure Data Factory', 'ADLS Gen2', 'Synapse', 'Microsoft Fabric', 'Event Hubs', 'Azure Functions'] },
+  { group: 'AWS', items: ['AWS Glue', 'S3', 'EMR', 'Redshift', 'Athena', 'Kinesis', 'Lambda', 'Step Functions'] },
+  { group: 'GCP', items: ['BigQuery', 'Dataflow', 'Dataproc', 'Cloud Composer', 'Pub/Sub', 'Cloud Storage'] },
+  { group: 'Warehouses & formats', items: ['Snowflake', 'Apache Iceberg', 'PostgreSQL', 'SQL Server', 'Oracle', 'MongoDB'] },
+  { group: 'Transform & orchestrate', items: ['dbt', 'Airflow', 'Dagster', 'SSIS', 'Informatica', 'Talend'] },
+  { group: 'Streaming', items: ['Kafka', 'Spark Structured Streaming', 'Flink', 'CDC (Debezium etc.)'] },
+  { group: 'BI', items: ['Power BI', 'DAX', 'Tableau', 'Looker', 'Semantic modelling'] },
+  { group: 'AI & ML', items: ['MLflow', 'scikit-learn', 'Model deployment', 'LLMs / RAG', 'Vector databases', 'LangChain / LangGraph', 'AI agents / MCP'] },
+  { group: 'Platform & quality', items: ['Terraform', 'CI/CD', 'Git', 'Docker', 'Kubernetes', 'Data quality testing', 'Data modelling'] },
 ];
+export const SKILLS = SKILL_GROUPS.flatMap((g) => g.items);
 
 export const AVAILABILITY = ['Immediately', 'Within 2 weeks', 'Within 30 days', 'Within 60 days', 'Later / just exploring'];
-export const COMMITMENT = ['Full-time contract (≈40 h/week)', 'Part-time contract', 'Either'];
+export const COMMITMENT = ['Full-time contract (≈40 h/week)', 'Part-time contract', 'Freelance / short project', 'Any of these'];
 export const STATUS = ['Independent / freelance', 'Employed, serving notice', 'Employed full-time', 'Between roles'];
 
 export const CAREERS_STEPS = [

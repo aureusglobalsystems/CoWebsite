@@ -4,14 +4,35 @@ import { useState } from 'react';
 import { trackEvent } from '@/lib/analytics';
 import { readFirstTouch } from '@/components/FirstTouch';
 import Link from 'next/link';
-import { AVAILABILITY, CAREERS_ACCENT as ACCENT, CLOUDS, COMMITMENT, DATABRICKS_EXPERIENCE, LEVELS, LINKEDIN_URL, SKILLS, SPECIALISMS, STATUS, TALENT_SHEET_URL } from '@/lib/careers';
+import { AVAILABILITY, CAREERS_ACCENT as ACCENT, CLOUDS, COMMITMENT, DATABRICKS_EXPERIENCE, LEVELS, LINKEDIN_URL, ROLE_GROUPS, SKILL_GROUPS, STATUS, TALENT_SHEET_URL } from '@/lib/careers';
 
 const label: React.CSSProperties = { fontFamily: 'Space Mono, monospace', fontSize: '0.5rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#888', display: 'block', marginBottom: '8px' };
 const input: React.CSSProperties = { width: '100%', background: '#fafafa', border: '1px solid #e8e8e8', borderRadius: '12px', padding: '14px 16px', fontFamily: 'Inter, sans-serif', fontSize: '0.9rem', color: '#111', outline: 'none' };
+const groupLabel: React.CSSProperties = { fontFamily: 'Inter, sans-serif', fontSize: '0.74rem', fontWeight: 600, color: '#555', margin: '14px 0 8px' };
+const hint: React.CSSProperties = { fontFamily: 'Inter, sans-serif', fontSize: '0.74rem', color: '#999', marginTop: '6px', lineHeight: 1.5 };
+
+/** Free-text "add your own" for a chip list: Enter or the Add button turns the text into chips (comma-separated works too). */
+function AddOwn({ id, placeholder, onAdd }: { id: string; placeholder: string; onAdd: (values: string[]) => void }) {
+  const [text, setText] = useState('');
+  const add = () => {
+    const values = text.split(',').map((v) => v.trim().slice(0, 60)).filter(Boolean);
+    if (values.length) onAdd(values);
+    setText('');
+  };
+  return (
+    <div style={{ display: 'flex', gap: '8px', marginTop: '14px' }}>
+      <label htmlFor={id} className="sr-only" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{placeholder}</label>
+      <input id={id} style={{ ...input, padding: '11px 14px' }} placeholder={placeholder} value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+      <button type="button" className="calc-chip" style={{ flexShrink: 0 }} onClick={add} disabled={!text.trim()}>+ Add</button>
+    </div>
+  );
+}
 
 const empty = {
   name: '', email: '', phone: '', linkedin: '', resume: '', location: '', years: '',
-  level: '', specialism: '', clouds: [] as string[], databricks: '', cert: '', skills: [] as string[], availability: '', commitment: '', status: '', rate: '', notes: '',
+  level: '', roles: [] as string[], clouds: [] as string[], databricks: '', cert: '', skills: [] as string[], availability: '', commitment: '', status: '', rate: '', notes: '',
   consent: false, _gotcha: '',
 };
 
@@ -19,9 +40,16 @@ export default function TalentForm() {
   const [form, setForm] = useState(empty);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const set = <K extends keyof typeof empty>(k: K, v: (typeof empty)[K]) => setForm((f) => ({ ...f, [k]: v }));
-  const toggle = (k: 'skills' | 'clouds', v: string) => set(k, form[k].includes(v) ? form[k].filter((x) => x !== v) : [...form[k], v]);
+  const toggle = (k: 'skills' | 'clouds' | 'roles', v: string) => set(k, form[k].includes(v) ? form[k].filter((x) => x !== v) : [...form[k], v]);
+  const addOwn = (k: 'skills' | 'roles', values: string[]) => {
+    const have = form[k].map((x) => x.toLowerCase());
+    set(k, [...form[k], ...values.filter((v) => !have.includes(v.toLowerCase()))]);
+  };
+  const listed = (groups: { items: string[] }[]) => groups.flatMap((g) => g.items);
+  const customRoles = form.roles.filter((r) => !listed(ROLE_GROUPS).includes(r));
+  const customSkills = form.skills.filter((r) => !listed(SKILL_GROUPS).includes(r));
 
-  const ready = form.name && form.email && form.linkedin && form.level && form.specialism && form.consent;
+  const ready = form.name && form.email && form.linkedin && form.level && form.roles.length > 0 && form.consent;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,7 +66,10 @@ export default function TalentForm() {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           ...form,
+          roles: undefined,
           clouds: undefined,
+          // Same field names as before, so the Sheet columns and Apps Script stay unchanged.
+          specialism: form.roles.join(', '),
           cloud: form.clouds.join(', '),
           skills: form.skills.join(', '),
           consent: form.consent ? 'Yes' : 'No',
@@ -46,7 +77,7 @@ export default function TalentForm() {
         }),
       });
       setStatus('success');
-      trackEvent('talent_signup', { level: form.level, specialism: form.specialism, availability: form.availability || 'unspecified' });
+      trackEvent('talent_signup', { level: form.level, specialism: form.roles[0] || '', availability: form.availability || 'unspecified' });
     } catch { setStatus('error'); }
   };
 
@@ -108,23 +139,36 @@ export default function TalentForm() {
         </div>
       </fieldset>
 
-      <div className="form-row">
-        <div>
-          <label htmlFor="t-specialism" style={label}>Main specialism *</label>
-          <select id="t-specialism" style={{ ...input, appearance: 'none' }} value={form.specialism} onChange={(e) => set('specialism', e.target.value)} required>
-            <option value="">Select…</option>
-            {SPECIALISMS.map((x) => <option key={x} value={x}>{x}</option>)}
-          </select>
-        </div>
-        <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
-          <legend style={label}>Clouds you have worked on</legend>
-          <div className="calc-chips">
-            {CLOUDS.map((c) => (
-              <button type="button" key={c} aria-pressed={form.clouds.includes(c)} className={`calc-chip${form.clouds.includes(c) ? ' on' : ''}`} onClick={() => toggle('clouds', c)}>{c}</button>
+      <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+        <legend style={label}>Roles you can take * <span style={{ textTransform: 'none', letterSpacing: 0 }}>(pick all that fit)</span></legend>
+        {ROLE_GROUPS.map((g) => (
+          <div key={g.group}>
+            <p style={groupLabel}>{g.group}</p>
+            <div className="calc-chips">
+              {g.items.map((r) => (
+                <button type="button" key={r} aria-pressed={form.roles.includes(r)} className={`calc-chip${form.roles.includes(r) ? ' on' : ''}`} onClick={() => toggle('roles', r)}>{r}</button>
+              ))}
+            </div>
+          </div>
+        ))}
+        {customRoles.length > 0 && (
+          <div className="calc-chips" style={{ marginTop: '14px' }}>
+            {customRoles.map((r) => (
+              <button type="button" key={r} aria-pressed className="calc-chip on" aria-label={`Remove ${r}`} onClick={() => toggle('roles', r)}>{r} ×</button>
             ))}
           </div>
-        </fieldset>
-      </div>
+        )}
+        <AddOwn id="t-role-own" placeholder="Role not listed? Type it and press Enter" onAdd={(v) => addOwn('roles', v)} />
+      </fieldset>
+
+      <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
+        <legend style={label}>Clouds you have worked on</legend>
+        <div className="calc-chips">
+          {CLOUDS.map((c) => (
+            <button type="button" key={c} aria-pressed={form.clouds.includes(c)} className={`calc-chip${form.clouds.includes(c) ? ' on' : ''}`} onClick={() => toggle('clouds', c)}>{c}</button>
+          ))}
+        </div>
+      </fieldset>
 
       <div className="form-row">
         <div>
@@ -152,12 +196,25 @@ export default function TalentForm() {
       </div>
 
       <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
-        <legend style={label}>Skills you use in production</legend>
-        <div className="calc-chips">
-          {SKILLS.map((s) => (
-            <button type="button" key={s} aria-pressed={form.skills.includes(s)} className={`calc-chip${form.skills.includes(s) ? ' on' : ''}`} onClick={() => toggle('skills', s)}>{s}</button>
-          ))}
-        </div>
+        <legend style={label}>Skills you use in production <span style={{ textTransform: 'none', letterSpacing: 0 }}>(pick all that apply)</span></legend>
+        {SKILL_GROUPS.map((g) => (
+          <div key={g.group}>
+            <p style={groupLabel}>{g.group}</p>
+            <div className="calc-chips">
+              {g.items.map((sk) => (
+                <button type="button" key={sk} aria-pressed={form.skills.includes(sk)} className={`calc-chip${form.skills.includes(sk) ? ' on' : ''}`} onClick={() => toggle('skills', sk)}>{sk}</button>
+              ))}
+            </div>
+          </div>
+        ))}
+        {customSkills.length > 0 && (
+          <div className="calc-chips" style={{ marginTop: '14px' }}>
+            {customSkills.map((sk) => (
+              <button type="button" key={sk} aria-pressed className="calc-chip on" aria-label={`Remove ${sk}`} onClick={() => toggle('skills', sk)}>{sk} ×</button>
+            ))}
+          </div>
+        )}
+        <AddOwn id="t-skill-own" placeholder="Skill or tool not listed? Type it (commas for several) and press Enter" onAdd={(v) => addOwn('skills', v)} />
       </fieldset>
 
       <div className="form-row">
@@ -193,8 +250,9 @@ export default function TalentForm() {
 
       <div>
         <div>
-          <label htmlFor="t-resume" style={label}>Résumé link (optional)</label>
-          <input id="t-resume" type="url" inputMode="url" style={input} placeholder="Google Drive / Dropbox link" value={form.resume} onChange={(e) => set('resume', e.target.value)} />
+          <label htmlFor="t-resume" style={label}>Résumé link (recommended)</label>
+          <input id="t-resume" type="url" inputMode="url" style={input} placeholder="Google Drive, OneDrive or Dropbox link" value={form.resume} onChange={(e) => set('resume', e.target.value)} />
+          <p style={hint}>Upload your CV to Google Drive, OneDrive or Dropbox, set sharing to &ldquo;Anyone with the link can view&rdquo;, and paste the link here.</p>
         </div>
       </div>
 
